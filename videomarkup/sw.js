@@ -1,4 +1,4 @@
-const CACHE = 'videoMarkup-v1';
+const CACHE = 'videoMarkup-v2';
 const FILES = [
   '/videomarkup/videomarkup.html',
   '/videomarkup/manifest.json',
