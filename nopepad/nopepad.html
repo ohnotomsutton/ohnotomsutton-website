@@ -7,502 +7,93 @@
 <meta name="background-color" content="#f5f4f0">
 <title>nopepad</title>
 <link rel="manifest" href="manifest.json">
-<script>
-  if ('serviceWorker' in navigator)
-    navigator.serviceWorker.register('/nopepad/sw.js', {scope: '/nopepad/'});
-</script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('/nopepad/sw.js',{scope:'/nopepad/'});</script>
 <style>
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Fira+Code:wght@400;500&family=Inconsolata:wght@400;500&family=Source+Code+Pro:wght@400;500&family=Courier+Prime:wght@400;700&display=swap");
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-:root {
-  --bg: #f5f4f0;
-  --border: #d0cec8;
-  --text: #1a1917;
-  --muted: #999590;
-  --font: "IBM Plex Mono", monospace;
-  --sz: 13.5px;
-}
-body {
-  font-family: "IBM Plex Mono", monospace;
-  background: var(--bg);
-  color: var(--text);
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  font-size: 12px;
-}
-
-#tab-bar {
-  height: 32px;
-  display: flex;
-  align-items: flex-end;
-  padding: 0 4px;
-  border-bottom: 1px solid var(--border);
-  flex-shrink: 0;
-  overflow-x: scroll;
-  overflow-y: hidden;
-  background: var(--bg);
-}
-#tab-bar::-webkit-scrollbar {
-  height:4px;
-}
-#tab-bar::-webkit-scrollbar-thumb{background:var(--muted);}
-#tab-bar::-webkit-scrollbar-track{background:var(--border);}
-
-
-.tab {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 8px 3px 10px;
-  border: 1px solid transparent;
-  border-bottom: none;
-  border-radius: 3px 3px 0 0;
-  font-size: 11px;
-  color: var(--muted);
-  white-space: nowrap;
-  flex-shrink: 0;
-  cursor: pointer;
-  position: relative;
-  bottom: -1px;
-}
-.tab:hover {
-  color: var(--text);
-}
-.tab.active {
-  background: var(--bg);
-  border-color: var(--border);
-  color: var(--text);
-}
-.tab-name-input {
-  background: none;
-  border: none;
-  outline: none;
-  font: inherit;
-  color: inherit;
-  width: 80px;
-  cursor: default;
-  padding: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.tab-name-input:not([readonly]) {
-  cursor: text;
-}
-.tab-close {
-  border: none;
-  background: none;
-  color: var(--muted);
-  cursor: pointer;
-  font-size: 14px;
-  line-height: 1;
-  padding: 0;
-  flex-shrink: 0;
-  opacity: 0;
-  transition: opacity 0.1s;
-}
-.tab:hover .tab-close,
-.tab.active .tab-close {
-  opacity: 0.5;
-}
-.tab-close:hover {
-  opacity: 1 !important;
-}
-#add-tab {
-  border: none;
-  background: none;
-  color: var(--muted);
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-  padding: 0 7px 2px;
-  flex-shrink: 0;
-  position: relative;
-  bottom: -1px;
-}
-#add-tab:hover {
-  color: var(--text);
-}
-
-#editor-area {
-  flex: 1;
-  overflow: hidden;
-  position: relative;
-  padding-bottom: 28px;
-}
-.editor {
-  width: 100%;
-  height: 100%;
-  background: var(--bg);
-  border: none;
-  outline: none;
-  padding: 16px 18px 16px;
-  font-family: var(--font);
-  font-size: var(--sz);
-  line-height: 1.65;
-  color: var(--text);
-  resize: none;
-  display: none;
-  tab-size: 4;
-}
-.editor.active {
-  display: block;
-}
-.editor::selection {
-  background: var(--muted);
-  color: var(--bg);
-}
-
-#statusbar {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 28px;
-  display: flex;
-  align-items: center;
-  border-top: 1px solid var(--border);
-  background: var(--bg);
-  user-select: none;
-}
-#stat-info {
-  flex: 1;
-  padding: 0 10px;
-  font-size: 10px;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-#note-name {
-  padding: 0 10px;
-  font-size: 10px;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-#save-indicator {
-  font-size: 10px;
-  color: var(--muted);
-  padding: 0 4px 0 0;
-  flex-shrink: 0;
-}
-.bar-sep {
-  width: 1px;
-  height: 13px;
-  background: var(--border);
-  flex-shrink: 0;
-}
-.bar-btn {
-  border: none;
-  background: none;
-  color: var(--muted);
-  cursor: pointer;
-  font-size: 14px;
-  padding: 0 8px;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 0.1s;
-  flex-shrink: 0;
-}
-.bar-btn:hover {
-  color: var(--text);
-}
-
-#menu-wrap {
-  position: relative;
-  flex-shrink: 0;
-  height: 100%;
-  display: flex;
-  align-items: center;
-}
-#menu-popup {
-  position: absolute;
-  bottom: 28px;
-  right: 0;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 4px 4px 0 4px;
-  min-width: 140px;
-  display: none;
-  flex-direction: column;
-  z-index: 100;
-  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.1);
-}
-#menu-popup.open {
-  display: flex;
-}
-.menu-item {
-  background: none;
-  border: none;
-  border-bottom: 1px solid var(--border);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
-  color: var(--text);
-  padding: 9px 13px;
-  text-align: left;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.menu-item:last-child {
-  border-bottom: none;
-}
-.menu-item:hover:not(.disabled) {
-  background: var(--border);
-}
-.menu-item.disabled {
-  opacity: 0.35;
-  cursor: default;
-  pointer-events: none;
-}
-
-#modal-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.2);
-  z-index: 200;
-  align-items: center;
-  justify-content: center;
-}
-#modal-overlay.open {
-  display: flex;
-}
-#modal {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  width: 340px;
-  max-width: 95vw;
-  padding: 20px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.14);
-}
-#modal h2 {
-  font-size: 10px;
-  font-weight: 500;
-  color: var(--muted);
-  margin-bottom: 18px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.srow {
-  margin-bottom: 16px;
-}
-.srow > label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 10px;
-  color: var(--muted);
-  margin-bottom: 7px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-.font-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 5px;
-}
-.font-btn {
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  padding: 7px 9px;
-  cursor: pointer;
-  text-align: left;
-}
-.font-btn .fs {
-  display: block;
-  font-size: 14px;
-  color: var(--text);
-  margin-bottom: 2px;
-}
-.font-btn .fl {
-  display: block;
-  font-size: 10px;
-  color: var(--muted);
-  font-family: "IBM Plex Mono", monospace;
-}
-.font-btn.selected {
-  border-color: var(--text);
-}
-.font-btn:hover {
-  background: var(--border);
-}
-.size-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.size-row input[type="range"] {
-  flex: 1;
-  accent-color: var(--text);
-}
-.size-row span {
-  font-size: 11px;
-  color: var(--muted);
-  width: 30px;
-  text-align: right;
-}
-.color-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.color-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.clabel {
-  font-size: 10px;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  width: 44px;
-  flex-shrink: 0;
-}
-.color-row input[type="color"] {
-  width: 28px;
-  height: 20px;
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  padding: 1px 2px;
-  background: none;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-.color-row input[type="text"] {
-  width: 72px;
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  padding: 2px 5px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
-  color: var(--text);
-  outline: none;
-}
-.color-row input[type="text"]:focus {
-  border-color: var(--text);
-}
-.reset-btn {
-  background: none;
-  border: none;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 10px;
-  color: var(--muted);
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  padding: 0;
-}
-.reset-btn:hover {
-  color: var(--text);
-}
-.modal-footer {
-  margin-top: 18px;
-  display: flex;
-  justify-content: flex-end;
-}
-.modal-close {
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  padding: 5px 18px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
-  color: var(--text);
-  cursor: pointer;
-}
-.modal-close:hover {
-  background: var(--border);
-}
-
-#toast {
-  position: fixed;
-  bottom: 36px;
-  left: 50%;
-  transform: translateX(-50%) translateY(5px);
-  background: var(--text);
-  color: var(--bg);
-  font-size: 11px;
-  padding: 5px 12px;
-  border-radius: 3px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s, transform 0.15s;
-  z-index: 300;
-}
-#toast.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-.tab-drag {
-  position: relative;
-  color: transparent;
-  cursor: ew-resize;
-  font-size: 10px;
-  padding: 0 2px;
-  left: -3px;
-  flex-shrink: 0;
-  user-select: none;
-  transition: color 0.1s;
-}
-.tab:hover .tab-drag { color: var(--border); }
-
-#ctx-menu {
-  position: fixed;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  display: none;
-  flex-direction: column;
-  z-index: 400;
-  box-shadow: 0 4px 14px rgba(0,0,0,0.1);
-  min-width: 140px;
-}
-#ctx-menu.open { display: flex; }
-.ctx-item {
-  background: none;
-  border: none;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 11px;
-  color: var(--text);
-  padding: 8px 13px;
-  text-align: left;
-  cursor: pointer;
-}
-.ctx-item:hover { background: var(--border); }
-.ctx-sep {
-  height: 1px;
-  background: var(--border);
-  margin: 2px 0;
-}
-
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Fira+Code:wght@400;500&family=Inconsolata:wght@400;500&family=Source+Code+Pro:wght@400;500&family=Courier+Prime:wght@400;700&family=PT+Mono:wght@400;500&family=Anonymous+Pro:wght@400;500&family=Libertinous+Mono:wght@400;500&family=Iosevka+Charon+Mono:wght@400;500&family=Oxygen+Mono:wght@400;500&display=swap");
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f5f4f0;--border:#d0cec8;--text:#1a1917;--muted:#999590;--font:"IBM Plex Mono",monospace;--sz:13.5px}
+body{font-family:"IBM Plex Mono",monospace;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden;font-size:12px}
+#tab-bar{height:32px;display:flex;align-items:flex-end;padding:0 4px;border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto;overflow-y:hidden;background:var(--bg)}
+#tab-bar::-webkit-scrollbar{height:4px}
+#tab-bar::-webkit-scrollbar-thumb{background:var(--muted)}
+#tab-bar::-webkit-scrollbar-track{background:var(--border)}
+.tab{display:flex;align-items:center;gap:4px;padding:3px 8px 3px 10px;border:1px solid transparent;border-bottom:none;border-radius:3px 3px 0 0;font-size:11px;color:var(--muted);white-space:nowrap;flex-shrink:0;cursor:pointer;position:relative;bottom:-1px}
+.tab:hover,.tab.active{color:var(--text)}
+.tab.active{background:var(--bg);border-color:var(--border)}
+.tab-name-input{background:none;border:none;outline:none;font:inherit;color:inherit;width:80px;cursor:default;overflow:hidden;text-overflow:ellipsis}
+.tab-name-input:not([readonly]){cursor:text}
+.tab-close{border:none;background:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;opacity:0;transition:opacity .1s}
+.tab:hover .tab-close,.tab.active .tab-close{opacity:.5}
+.tab-close:hover{opacity:1!important}
+#add-tab{border:none;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:0 7px 2px;flex-shrink:0;position:relative;bottom:-1px}
+#add-tab:hover{color:var(--text)}
+#editor-area{flex:1;overflow:hidden;position:relative;padding-bottom:28px}
+.editor-wrap{display:none;width:100%;height:100%;overflow:hidden;background:var(--bg)}
+.editor-wrap.active{display:flex}
+.line-gutter{display:none; white-space:pre; padding:16px 8px 16px 12px;font-family:var(--font);font-size:var(--sz);line-height:1.65;color:var(--muted);text-align:right;user-select:none;overflow:hidden;flex-shrink:0;border-right:1px solid var(--border)}
+body.show-line-nums .line-gutter{display:block}
+.editor{flex:1;min-width:0;height:100%;background:var(--bg);border:none;outline:none;padding:16px 18px;font-family:var(--font);font-size:var(--sz);line-height:1.65;color:var(--text);resize:none;tab-size:4}
+.editor::selection{background:var(--muted);color:var(--bg)}
+#statusbar{position:absolute;bottom:0;left:0;right:0;height:28px;display:flex;align-items:center;border-top:1px solid var(--border);background:var(--bg);user-select:none}
+#stat-info{flex:1}
+#stat-info,#note-name{padding:0 10px;font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#save-indicator{font-size:10px;color:var(--muted);padding-right:4px;flex-shrink:0}
+.bar-sep{width:1px;height:13px;background:var(--border);flex-shrink:0}
+.bar-btn{border:none;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0 8px;height:100%;display:flex;align-items:center;justify-content:center;transition:color .1s;flex-shrink:0}
+.bar-btn:hover{color:var(--text)}
+#menu-wrap{position:relative;flex-shrink:0;height:100%;display:flex;align-items:center}
+#menu-popup{position:absolute;bottom:28px;right:0;background:var(--bg);border:1px solid var(--border);border-radius:4px 4px 0 4px;min-width:140px;display:none;flex-direction:column;z-index:100;box-shadow:0 -4px 14px rgba(0,0,0,.1)}
+#menu-popup.open{display:flex}
+.menu-item{background:none;border:none;border-bottom:1px solid var(--border);font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--text);padding:9px 13px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:8px}
+.menu-item:last-child{border-bottom:none}
+.menu-item:hover:not(.disabled){background:var(--border)}
+.menu-item.disabled{opacity:.35;cursor:default;pointer-events:none}
+#modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.2);z-index:200;align-items:center;justify-content:center}
+#modal-overlay.open{display:flex}
+#modal{background:var(--bg);border:1px solid var(--border);border-radius:5px;width:340px;max-width:95vw;padding:20px;box-shadow:0 8px 32px rgba(0,0,0,.14)}
+#modal h2{font-size:10px;font-weight:500;color:var(--muted);margin-bottom:18px;letter-spacing:.1em;text-transform:uppercase}
+.srow{margin-bottom:16px}
+.srow>label:not(.check-row){display:flex;align-items:center;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:7px;text-transform:uppercase;letter-spacing:.08em}
+.check-row{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text);cursor:pointer;user-select:none}
+.check-row input{accent-color:var(--text);cursor:pointer}
+.font-select{position:relative;width:100%}
+.font-select-btn{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:3px;padding:7px 10px;color:var(--text);font-size:13px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left}
+.font-select-btn:hover,.font-select.open .font-select-btn{border-color:var(--text)}
+.font-select-btn::after{content:"▾";font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+.font-select-list{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--bg);border:1px solid var(--border);border-radius:3px;max-height:200px;overflow-y:auto;display:none;flex-direction:column;z-index:250;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.font-select.open .font-select-list{display:flex}
+.font-opt{background:none;border:none;border-bottom:1px solid var(--border);padding:8px 10px;color:var(--text);font-size:13px;text-align:left;cursor:pointer}
+.font-opt:last-child{border-bottom:none}
+.font-opt:hover{background:var(--border)}
+.font-opt.selected{font-weight:500}
+.size-row{display:flex;align-items:center;gap:10px}
+.size-row input[type="range"]{flex:1;accent-color:var(--text)}
+.size-row span{font-size:11px;color:var(--muted);width:30px;text-align:right}
+.color-rows{display:flex;flex-direction:column;gap:6px}
+.color-row{display:flex;align-items:center;gap:8px}
+.clabel{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;width:44px;flex-shrink:0}
+.color-row input[type="color"]{width:28px;height:20px;border:1px solid var(--border);border-radius:2px;padding:1px 2px;background:none;cursor:pointer;flex-shrink:0}
+.color-row input[type="text"]{width:72px;background:none;border:1px solid var(--border);border-radius:2px;padding:2px 5px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--text);outline:none}
+.color-row input[type="text"]:focus,.reset-btn:hover{border-color:var(--text);color:var(--text)}
+.reset-btn{background:none;border:none;font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.modal-footer{margin-top:18px;display:flex;justify-content:flex-end}
+.modal-close{background:none;border:1px solid var(--border);border-radius:3px;padding:5px 18px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--text);cursor:pointer}
+.modal-close:hover,.ctx-item:hover{background:var(--border)}
+#toast{position:fixed;bottom:36px;left:50%;transform:translateX(-50%) translateY(5px);background:var(--text);color:var(--bg);font-size:11px;padding:5px 12px;border-radius:3px;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:300}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.tab-drag{position:relative;color:transparent;cursor:ew-resize;font-size:10px;padding:0 2px;left:-3px;flex-shrink:0;user-select:none;transition:color .1s}
+.tab:hover .tab-drag{color:var(--border)}
+#ctx-menu{position:fixed;background:var(--bg);border:1px solid var(--border);border-radius:4px;display:none;flex-direction:column;z-index:400;box-shadow:0 4px 14px rgba(0,0,0,.1);min-width:140px}
+#ctx-menu.open{display:flex}
+.ctx-item{background:none;border:none;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text);padding:8px 13px;text-align:left;cursor:pointer}
+.ctx-sep{height:1px;background:var(--border);margin:2px 0}
 </style>
 </head>
 <body>
-
 <div id="tab-bar"><button id="add-tab" title="New tab">+</button></div>
-
 <div id="editor-area">
-
   <div id="statusbar">
-	<span id="note-name"></span>
+    <span id="note-name"></span>
     <span id="stat-info"> · 0 chars · 0 words · 1 line</span>
     <span id="save-indicator"></span>
     <div class="bar-sep"></div>
@@ -519,21 +110,15 @@ body {
       </div>
     </div>
   </div>
-  
 </div>
-
 <div id="modal-overlay">
   <div id="modal">
     <h2>Style</h2>
     <div class="srow">
       <label>Font</label>
-      <div class="font-grid" id="font-grid">
-        <button class="font-btn selected" data-font="'IBM Plex Mono',monospace"><span class="fs" style="font-family:'IBM Plex Mono',monospace">Aa 01</span><span class="fl">IBM Plex Mono</span></button>
-        <button class="font-btn" data-font="'JetBrains Mono',monospace"><span class="fs" style="font-family:'JetBrains Mono',monospace">Aa 01</span><span class="fl">JetBrains Mono</span></button>
-        <button class="font-btn" data-font="'Fira Code',monospace"><span class="fs" style="font-family:'Fira Code',monospace">Aa 01</span><span class="fl">Fira Code</span></button>
-        <button class="font-btn" data-font="'Inconsolata',monospace"><span class="fs" style="font-family:'Inconsolata',monospace">Aa 01</span><span class="fl">Inconsolata</span></button>
-        <button class="font-btn" data-font="'Source Code Pro',monospace"><span class="fs" style="font-family:'Source Code Pro',monospace">Aa 01</span><span class="fl">Source Code Pro</span></button>
-        <button class="font-btn" data-font="'Courier Prime',monospace"><span class="fs" style="font-family:'Courier Prime',monospace">Aa 01</span><span class="fl">Courier Prime</span></button>
+      <div class="font-select" id="font-select">
+        <button type="button" class="font-select-btn" id="font-select-btn"></button>
+        <div class="font-select-list" id="font-select-list"></div>
       </div>
     </div>
     <div class="srow">
@@ -541,18 +126,20 @@ body {
       <div class="size-row"><input type="range" id="sz-slider" min="11" max="22" step="1" value="13"><span id="sz-label">13px</span></div>
     </div>
     <div class="srow">
+      <label class="check-row"><input type="checkbox" id="chk-line-nums"><span>Line numbers</span></label>
+    </div>
+    <div class="srow">
       <label>Colors <button class="reset-btn" id="colors-reset">reset</button></label>
       <div class="color-rows">
-        <div class="color-row"><span class="clabel">BG</span>    <input type="color" id="cp-bg">    <input type="text" id="ct-bg"     maxlength="7" spellcheck="false"></div>
-        <div class="color-row"><span class="clabel">Text</span>  <input type="color" id="cp-text">  <input type="text" id="ct-text"   maxlength="7" spellcheck="false"></div>
+        <div class="color-row"><span class="clabel">BG</span><input type="color" id="cp-bg"><input type="text" id="ct-bg" maxlength="7" spellcheck="false"></div>
+        <div class="color-row"><span class="clabel">Text</span><input type="color" id="cp-text"><input type="text" id="ct-text" maxlength="7" spellcheck="false"></div>
         <div class="color-row"><span class="clabel">Border</span><input type="color" id="cp-border"><input type="text" id="ct-border" maxlength="7" spellcheck="false"></div>
-        <div class="color-row"><span class="clabel">Muted</span> <input type="color" id="cp-muted"> <input type="text" id="ct-muted"  maxlength="7" spellcheck="false"></div>
+        <div class="color-row"><span class="clabel">Muted</span><input type="color" id="cp-muted"><input type="text" id="ct-muted" maxlength="7" spellcheck="false"></div>
       </div>
     </div>
     <div class="modal-footer"><button class="modal-close" id="modal-close-btn">done</button></div>
   </div>
 </div>
-
 <div id="toast"></div>
 <div id="ctx-menu">
   <button class="ctx-item" id="ctx-undo">Undo</button>
@@ -566,263 +153,226 @@ body {
   <button class="ctx-item" id="ctx-selectall">Select All</button>
 </div>
 <script>
-const $ = id => document.getElementById(id);
-const tabBar = $('tab-bar'), edArea = $('editor-area'), statEl = $('stat-info'), noteName = $('note-name');
-const saveEl = $('save-indicator'), toast = $('toast'), menuPop = $('menu-popup'), modalOv = $('modal-overlay');
-let tabs = [], activeId = null, saveT = null, toastT = null;
-const SK = 'np4';
-const DEFAULTS = {bg:'#f5f4f0',border:'#d0cec8',text:'#1a1917',muted:'#999590'};
-const sty = {font:"'IBM Plex Mono',monospace", size:13, ...DEFAULTS};
-const CK = ['bg','text','border','muted'];
+const $=id=>document.getElementById(id);
+const tabBar=$('tab-bar'),edArea=$('editor-area'),statEl=$('stat-info'),noteName=$('note-name'),saveEl=$('save-indicator'),toast=$('toast'),menuPop=$('menu-popup'),modalOv=$('modal-overlay'),ctxMenu=$('ctx-menu');
+const fontSelect=$('font-select'),fontBtn=$('font-select-btn'),fontList=$('font-select-list'),chkNums=$('chk-line-nums');
+const SK='np4',DEFAULTS={bg:'#f5f4f0',border:'#d0cec8',text:'#1a1917',muted:'#999590'},CK=['bg','text','border','muted'];
+const sty={font:"'IBM Plex Mono',monospace",size:13,lineNums:false,...DEFAULTS};
+const FONTS=['IBM Plex Mono','JetBrains Mono','Fira Code','Inconsolata','Source Code Pro','Courier Prime','Anonymous Pro','Oxygen Mono','PT Mono','Libertinous Mono','Iosevka Charon Mono'].map(name=>({name,val:`'${name}',monospace`}));
+let tabs=[],activeId=null,saveT=null,toastT=null,uid=Date.now();
+const getWrap=id=>document.querySelector(`.editor-wrap[data-id="${id}"]`);
+const getEd=id=>getWrap(id)?.querySelector('.editor');
+const curEd=()=>getEd(activeId);
+const curTab=()=>tabs.find(t=>t.id===activeId);
 
-
-function applyStyle() {
-  const r = document.documentElement.style;
-  r.setProperty('--font', sty.font); r.setProperty('--sz', sty.size+'px');
-  CK.forEach(k => r.setProperty('--'+k, sty[k]));
-  document.querySelector('meta[name="theme-color"]').content = sty.bg;
-  document.querySelector('meta[name="background-color"]').content = sty.bg;
+function syncGutter(w){
+  if(!w||!sty.lineNums)return;
+  const ed=w.querySelector('.editor'),g=w.querySelector('.line-gutter');
+  g.textContent=Array.from({length:ed.value.split('\n').length},(_,i)=>i+1).join('\n');
+  g.scrollTop=ed.scrollTop;
 }
-
-function persist() {
-  const a = tabs.find(t => t.id === activeId);
-  if (a) a.content = getEd(a.id)?.value ?? a.content;
-  try { localStorage.setItem(SK, JSON.stringify({tabs, activeId, sty})); } catch(e) {}
-  saveEl.textContent = 'saved';
-  setTimeout(() => { saveEl.textContent = ''; }, 1400);
+function applyStyle(){
+  const r=document.documentElement.style;
+  r.setProperty('--font',sty.font);
+  r.setProperty('--sz',sty.size+'px');
+  CK.forEach(k=>r.setProperty('--'+k,sty[k]));
+  document.querySelector('meta[name="theme-color"]').content=sty.bg;
+  document.querySelector('meta[name="background-color"]').content=sty.bg;
+  document.body.classList.toggle('show-line-nums',!!sty.lineNums);
+  syncGutter(getWrap(activeId));
 }
-function schedSave() { clearTimeout(saveT); saveEl.textContent = '…'; saveT = setTimeout(persist, 700); }
-
-function loadState() {
-  try {
-    const s = JSON.parse(localStorage.getItem(SK));
-    if (!s?.tabs?.length) return false;
-    tabs = s.tabs; activeId = s.activeId;
-    if (s.sty) { Object.assign(sty, s.sty); applyStyle(); }
-    tabs.forEach(renderTab); tabs.forEach(renderEditor);
-    activateTab(activeId || tabs[0].id);
+function persist(){
+  const a=curTab();
+  if(a)a.content=getEd(a.id)?.value??a.content;
+  try{localStorage.setItem(SK,JSON.stringify({tabs,activeId,sty}));}catch(e){}
+  saveEl.textContent='saved';
+  setTimeout(()=>{saveEl.textContent='';},1400);
+}
+function schedSave(){clearTimeout(saveT);saveEl.textContent='…';saveT=setTimeout(persist,700);}
+function loadState(){
+  try{
+    const s=JSON.parse(localStorage.getItem(SK));
+    if(!s?.tabs?.length)return false;
+    tabs=s.tabs;activeId=s.activeId;
+    if(s.sty){Object.assign(sty,s.sty);applyStyle();}
+    tabs.forEach(renderTab);tabs.forEach(renderEditor);
+    activateTab(activeId||tabs[0].id);
     return true;
-  } catch(e) { return false; }
+  }catch(e){return false;}
 }
-
-let uid = Date.now();
-function createTab(name, content='') {
-  const id = 't'+uid++;
-  const td = {id, name: name ?? 'note '+(tabs.length+1), content};
-  tabs.push(td); renderTab(td); renderEditor(td); activateTab(id); schedSave();
+function createTab(name,content=''){
+  const td={id:'t'+uid++,name:name??'note '+(tabs.length+1),content};
+  tabs.push(td);renderTab(td);renderEditor(td);activateTab(td.id);schedSave();
 }
-
-function renderTab(t) {
-  const el = document.createElement('div');
-  el.className = 'tab'; el.dataset.id = t.id;
-
-  const inp = document.createElement('input');
-  inp.className = 'tab-name-input'; inp.value = t.name; inp.maxLength = 40; inp.readOnly = true;
-  inp.addEventListener('dblclick', () => { inp.readOnly = false; inp.select(); });
-  inp.addEventListener('blur', () => { 
-  
-  inp.readOnly = true; 
-  t.name = inp.value.trim()||'untitled'; 
-  inp.value = t.name; 
-  if (t.id === activeId) noteName.textContent = t.name;
-  schedSave(); 
-  
-  });
-  inp.addEventListener('keydown', e => { if (e.key==='Enter') inp.blur(); e.stopPropagation(); });
-  inp.addEventListener('mousedown', e => { if (inp.readOnly) e.preventDefault(); });
-
-  const drag = document.createElement('span');
-  drag.className = 'tab-drag';
-  drag.textContent = '⠿';
-  drag.addEventListener('mousedown', () => { el.draggable = true; });
-  document.addEventListener('mouseup', () => { el.draggable = false; });
-
-  el.addEventListener('dragstart', e => {
-    e.dataTransfer.setData('text/plain', t.id);
-    setTimeout(() => el.classList.add('dragging'), 0);
-  });
-  el.addEventListener('dragover', e => {
+function renderTab(t){
+  const el=document.createElement('div');
+  el.className='tab';el.dataset.id=t.id;
+  const inp=document.createElement('input');
+  inp.className='tab-name-input';inp.value=t.name;inp.maxLength=40;inp.readOnly=true;
+  inp.addEventListener('dblclick',()=>{inp.readOnly=false;inp.select();});
+  inp.addEventListener('blur',()=>{inp.readOnly=true;t.name=inp.value.trim()||'untitled';inp.value=t.name;if(t.id===activeId)noteName.textContent=t.name;schedSave();});
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur();e.stopPropagation();});
+  inp.addEventListener('mousedown',e=>{if(inp.readOnly)e.preventDefault();});
+  const drag=document.createElement('span');
+  drag.className='tab-drag';drag.textContent='⠿';
+  drag.addEventListener('mousedown',()=>{el.draggable=true;});
+  document.addEventListener('mouseup',()=>{el.draggable=false;});
+  el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',t.id);setTimeout(()=>el.classList.add('dragging'),0);});
+  el.addEventListener('dragover',e=>{
     e.preventDefault();
-    const dragging = document.querySelector('.tab.dragging');
-    if (!dragging || dragging === el) return;
-    const rect = el.getBoundingClientRect();
-    if (e.clientX < rect.left + rect.width / 2) {
-      tabBar.insertBefore(dragging, el);
-    } else {
-      tabBar.insertBefore(dragging, el.nextSibling);
-    }
+    const dragging=document.querySelector('.tab.dragging');
+    if(!dragging||dragging===el)return;
+    const r=el.getBoundingClientRect();
+    tabBar.insertBefore(dragging,e.clientX<r.left+r.width/2?el:el.nextSibling);
   });
-  el.addEventListener('dragend', () => {
-    el.classList.remove('dragging');
-    el.draggable = false;
-    const order = [...document.querySelectorAll('.tab')].map(el => el.dataset.id);
-    tabs.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  el.addEventListener('dragend',()=>{
+    el.classList.remove('dragging');el.draggable=false;
+    const order=[...document.querySelectorAll('.tab')].map(x=>x.dataset.id);
+    tabs.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
     schedSave();
   });
-
-  const x = document.createElement('button');
-  x.className = 'tab-close'; x.textContent = '×';
-  x.addEventListener('click', e => { e.stopPropagation(); closeTab(t.id); });
-
-  el.appendChild(drag); el.appendChild(inp); el.appendChild(x);
-  el.addEventListener('mousedown', e => { if (e.target===x || e.target===drag || !inp.readOnly) return; activateTab(t.id); });
-  tabBar.insertBefore(el, $('add-tab'));
-  setTimeout(() => el.scrollIntoView({inline:'nearest',block:'nearest'}), 0);
+  const x=document.createElement('button');
+  x.className='tab-close';x.textContent='×';
+  x.addEventListener('click',e=>{e.stopPropagation();closeTab(t.id);});
+  el.append(drag,inp,x);
+  el.addEventListener('mousedown',e=>{if(e.target!==x&&e.target!==drag&&inp.readOnly)activateTab(t.id);});
+  tabBar.insertBefore(el,$('add-tab'));
+  setTimeout(()=>el.scrollIntoView({inline:'nearest',block:'nearest'}),0);
 }
-
-function renderEditor(t) {
-  const ed = document.createElement('textarea');
-  ed.className = 'editor'; ed.dataset.id = t.id; ed.value = t.content; ed.spellcheck = false;
-  ed.addEventListener('input', () => { t.content = ed.value; schedSave(); updateStat(ed.value); });
-  ed.addEventListener('keydown', e => {
-    if (e.key!=='Tab') return; e.preventDefault();
-    const s = ed.selectionStart;
-    ed.value = ed.value.slice(0,s)+'\t'+ed.value.slice(ed.selectionEnd);
-    ed.selectionStart = ed.selectionEnd = s+1;
+function renderEditor(t){
+  const wrap=document.createElement('div');
+  wrap.className='editor-wrap';wrap.dataset.id=t.id;
+  const g=document.createElement('div');
+  g.className='line-gutter';
+  const ed=document.createElement('textarea');
+  ed.className='editor';ed.value=t.content;ed.spellcheck=false;
+  const onEdit=()=>{t.content=ed.value;schedSave();updateStat(ed.value);syncGutter(wrap);};
+  ed.addEventListener('input',onEdit);
+  ed.addEventListener('scroll',()=>{g.scrollTop=ed.scrollTop;});
+  ed.addEventListener('keydown',e=>{
+    if(e.key!=='Tab')return;e.preventDefault();
+    const s=ed.selectionStart;
+    ed.value=ed.value.slice(0,s)+'\t'+ed.value.slice(ed.selectionEnd);
+    ed.selectionStart=ed.selectionEnd=s+1;
+    onEdit();
   });
-  edArea.insertBefore(ed, $('statusbar'));
+  wrap.append(g,ed);
+  edArea.insertBefore(wrap,$('statusbar'));
 }
-
-function activateTab(id) {
-  const prev = tabs.find(t => t.id===activeId);
-  if (prev) { const e = getEd(prev.id); if (e) prev.content = e.value; }
-  activeId = id;
-  document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.dataset.id===id));
-  document.querySelectorAll('.editor').forEach(el => el.classList.toggle('active', el.dataset.id===id));
-  const ed = getEd(id);
-  const t = tabs.find(t => t.id === id);
-  if (ed) { updateStat(ed.value); setTimeout(() => ed.focus(), 0); }
-  if (t) noteName.textContent = t.name;
+function activateTab(id){
+  const prev=curTab();
+  if(prev){const e=getEd(prev.id);if(e)prev.content=e.value;}
+  activeId=id;
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.dataset.id===id));
+  document.querySelectorAll('.editor-wrap').forEach(el=>el.classList.toggle('active',el.dataset.id===id));
+  const w=getWrap(id),ed=w?.querySelector('.editor'),t=curTab();
+  if(ed){updateStat(ed.value);syncGutter(w);setTimeout(()=>ed.focus(),0);}
+  if(t)noteName.textContent=t.name;
 }
-
-function closeTab(id) {
-  if (tabs.length===1) { const ed=getEd(id); if(ed) ed.value=''; tabs[0].content=''; updateStat(''); schedSave(); return; }
-  const idx = tabs.findIndex(t => t.id===id);
+function closeTab(id){
+  if(tabs.length===1){const w=getWrap(id),ed=w?.querySelector('.editor');if(ed)ed.value='';tabs[0].content='';updateStat('');syncGutter(w);schedSave();return;}
+  const idx=tabs.findIndex(t=>t.id===id);
   tabs.splice(idx,1);
   document.querySelector(`.tab[data-id="${id}"]`)?.remove();
-  document.querySelector(`.editor[data-id="${id}"]`)?.remove();
-  activateTab(tabs[Math.min(idx,tabs.length-1)].id); schedSave();
+  getWrap(id)?.remove();
+  activateTab(tabs[Math.min(idx,tabs.length-1)].id);schedSave();
 }
-
-function getEd(id) { return document.querySelector(`.editor[data-id="${id}"]`); }
-function updateStat(v) {
-  const w = v.trim()==='' ? 0 : v.trim().split(/\s+/).length;
-  statEl.textContent = `${v.length.toLocaleString()} chars · ${w.toLocaleString()} words · ${v.split('\n').length.toLocaleString()} lines`;
+function updateStat(v){
+  const w=v.trim()===''?0:v.trim().split(/\s+/).length;
+  statEl.textContent=`${v.length.toLocaleString()} chars · ${w.toLocaleString()} words · ${v.split('\n').length.toLocaleString()} lines`;
 }
-function showToast(msg) { toast.textContent=msg; toast.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>toast.classList.remove('show'),1300); }
+function showToast(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('show'),1300);}
 
-$('btn-copy').addEventListener('click', () => {
-  const ed = getEd(activeId); if (!ed) return;
+FONTS.forEach(f=>{
+  const opt=document.createElement('button');
+  opt.type='button';opt.className='font-opt';opt.textContent=f.name;
+  opt.style.fontFamily=f.val;opt.dataset.font=f.val;
+  opt.addEventListener('click',()=>{sty.font=f.val;applyStyle();updateFontUI();fontSelect.classList.remove('open');});
+  fontList.appendChild(opt);
+});
+function updateFontUI(){
+  const cur=FONTS.find(f=>f.val===sty.font)||FONTS[0];
+  fontBtn.textContent=cur.name;fontBtn.style.fontFamily=cur.val;
+  document.querySelectorAll('.font-opt').forEach(o=>o.classList.toggle('selected',o.dataset.font===sty.font));
+}
+fontBtn.addEventListener('click',e=>{e.stopPropagation();fontSelect.classList.toggle('open');});
+
+function syncColorInputs(){CK.forEach(k=>{$('cp-'+k).value=sty[k];$('ct-'+k).value=sty[k];});}
+function openModal(){
+  updateFontUI();fontSelect.classList.remove('open');
+  $('sz-slider').value=sty.size;$('sz-label').textContent=sty.size+'px';
+  chkNums.checked=!!sty.lineNums;
+  syncColorInputs();modalOv.classList.add('open');
+}
+function closeModal(){fontSelect.classList.remove('open');modalOv.classList.remove('open');schedSave();}
+$('modal-close-btn').addEventListener('click',closeModal);
+modalOv.addEventListener('click',e=>{if(e.target===modalOv)closeModal();});
+$('sz-slider').addEventListener('input',e=>{sty.size=+e.target.value;$('sz-label').textContent=sty.size+'px';applyStyle();});
+chkNums.addEventListener('change',e=>{sty.lineNums=e.target.checked;applyStyle();schedSave();});
+CK.forEach(k=>{
+  $('cp-'+k).addEventListener('input',e=>{sty[k]=e.target.value;$('ct-'+k).value=e.target.value;applyStyle();});
+  $('ct-'+k).addEventListener('input',e=>{if(/^#[0-9a-fA-F]{6}$/.test(e.target.value)){sty[k]=e.target.value;$('cp-'+k).value=e.target.value;applyStyle();}});
+});
+$('colors-reset').addEventListener('click',()=>{Object.assign(sty,DEFAULTS);syncColorInputs();applyStyle();});
+
+$('btn-copy').addEventListener('click',()=>{
+  const ed=curEd();if(!ed)return;
   navigator.clipboard.writeText(ed.value).then(()=>showToast('copied')).catch(()=>{ed.select();document.execCommand('copy');showToast('copied');});
 });
-
-$('btn-clear').addEventListener('dblclick', () => {
-  const ed = getEd(activeId); if (!ed||ed.value==='') return;
-  ed.value=''; const t=tabs.find(t=>t.id===activeId); if(t) t.content='';
-  updateStat(''); schedSave();
+$('btn-clear').addEventListener('dblclick',()=>{
+  const w=getWrap(activeId),ed=w?.querySelector('.editor'),t=curTab();if(!ed||!ed.value)return;
+  ed.value='';if(t)t.content='';updateStat('');syncGutter(w);schedSave();
 });
+$('add-tab').addEventListener('click',()=>createTab());
+$('btn-menu').addEventListener('click',e=>{e.stopPropagation();menuPop.classList.toggle('open');});
+menuPop.addEventListener('click',e=>e.stopPropagation());
+$('menu-style').addEventListener('click',()=>{menuPop.classList.remove('open');openModal();});
 
-$('add-tab').addEventListener('click', () => createTab());
-$('btn-menu').addEventListener('click', e => { e.stopPropagation(); menuPop.classList.toggle('open'); });
-document.addEventListener('click', () => menuPop.classList.remove('open'));
-menuPop.addEventListener('click', e => e.stopPropagation());
-$('menu-style').addEventListener('click', () => { menuPop.classList.remove('open'); openModal(); });
-
-function syncColorInputs() { CK.forEach(k => { $('cp-'+k).value=sty[k]; $('ct-'+k).value=sty[k]; }); }
-function openModal() {
-  document.querySelectorAll('.font-btn').forEach(b => b.classList.toggle('selected', b.dataset.font===sty.font));
-  $('sz-slider').value=sty.size; $('sz-label').textContent=sty.size+'px';
-  syncColorInputs(); modalOv.classList.add('open');
-}
-function closeModal() { modalOv.classList.remove('open'); schedSave(); }
-$('modal-close-btn').addEventListener('click', closeModal);
-modalOv.addEventListener('click', e => { if(e.target===modalOv) closeModal(); });
-
-$('font-grid').addEventListener('click', e => {
-  const b=e.target.closest('.font-btn'); if(!b) return;
-  document.querySelectorAll('.font-btn').forEach(x=>x.classList.remove('selected'));
-  b.classList.add('selected'); sty.font=b.dataset.font; applyStyle();
-});
-$('sz-slider').addEventListener('input', e => { sty.size=parseInt(e.target.value); $('sz-label').textContent=sty.size+'px'; applyStyle(); });
-CK.forEach(k => {
-  $('cp-'+k).addEventListener('input', e => { sty[k]=e.target.value; $('ct-'+k).value=e.target.value; applyStyle(); });
-  $('ct-'+k).addEventListener('input', e => { if(/^#[0-9a-fA-F]{6}$/.test(e.target.value)) { sty[k]=e.target.value; $('cp-'+k).value=e.target.value; applyStyle(); } });
-});
-$('colors-reset').addEventListener('click', () => { Object.assign(sty,DEFAULTS); syncColorInputs(); applyStyle(); });
-
-if (!loadState()) createTab('note 1');
-
-$('menu-open').addEventListener('click', async () => {
+const TXT_TYPES=[{description:'Text files',accept:{'text/plain':['.txt','.md']}}];
+$('menu-open').addEventListener('click',async()=>{
   menuPop.classList.remove('open');
-  try {
-    const [handle] = await window.showOpenFilePicker({
-      types: [{ description: 'Text files', accept: { 'text/plain': ['.txt', '.md'] } }]
-    });
-    const file = await handle.getFile();
-    const content = await file.text();
-    createTab(file.name, content);
-  } catch(e) { if (e.name !== 'AbortError') console.error(e); }
+  try{
+    const [handle]=await window.showOpenFilePicker({types:TXT_TYPES});
+    const file=await handle.getFile();
+    createTab(file.name,await file.text());
+  }catch(e){if(e.name!=='AbortError')console.error(e);}
 });
-
-$('menu-save').addEventListener('click', async () => {
+$('menu-save').addEventListener('click',async()=>{
   menuPop.classList.remove('open');
-  const ed = getEd(activeId); if (!ed) return;
-  const t = tabs.find(t => t.id === activeId);
-  try {
-    const handle = await window.showSaveFilePicker({
-      suggestedName: t?.name || 'note.txt',
-      types: [{ description: 'Text files', accept: { 'text/plain': ['.txt', '.md'] } }]
-    });
-    const writable = await handle.createWritable();
-    await writable.write(ed.value);
-    await writable.close();
+  const ed=curEd();if(!ed)return;
+  try{
+    const handle=await window.showSaveFilePicker({suggestedName:curTab()?.name||'note.txt',types:TXT_TYPES});
+    const w=await handle.createWritable();
+    await w.write(ed.value);await w.close();
     showToast('saved to disk');
-  } catch(e) { if (e.name !== 'AbortError') console.error(e); }
+  }catch(e){if(e.name!=='AbortError')console.error(e);}
 });
 
-const ctxMenu = $('ctx-menu');
-
-document.addEventListener('contextmenu', e => {
+document.addEventListener('contextmenu',e=>{
   e.preventDefault();
-  // keep menu inside viewport
-  const x = Math.min(e.clientX, window.innerWidth - 160);
-  const y = Math.min(e.clientY, window.innerHeight - ctxMenu.offsetHeight - 10);
-  ctxMenu.style.left = x + 'px';
-  ctxMenu.style.top = y + 'px';
+  ctxMenu.style.left=Math.min(e.clientX,window.innerWidth-160)+'px';
+  ctxMenu.style.top=Math.min(e.clientY,window.innerHeight-ctxMenu.offsetHeight-10)+'px';
   ctxMenu.classList.add('open');
 });
+document.addEventListener('click',()=>{menuPop.classList.remove('open');ctxMenu.classList.remove('open');fontSelect.classList.remove('open');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')ctxMenu.classList.remove('open');});
+ctxMenu.addEventListener('click',e=>e.stopPropagation());
 
-document.addEventListener('click', () => ctxMenu.classList.remove('open'));
-document.addEventListener('keydown', e => { if (e.key === 'Escape') ctxMenu.classList.remove('open'); });
-ctxMenu.addEventListener('click', e => e.stopPropagation());
-
-function execCmd(cmd) {
+function execCmd(cmd){ctxMenu.classList.remove('open');curEd()?.focus();document.execCommand(cmd);}
+['undo','redo','cut','copy','delete'].forEach(cmd=>$('ctx-'+cmd).addEventListener('click',()=>execCmd(cmd)));
+$('ctx-selectall').addEventListener('click',()=>execCmd('selectAll'));
+$('ctx-paste').addEventListener('click',async()=>{
   ctxMenu.classList.remove('open');
-  const ed = getEd(activeId);
-  if (ed) ed.focus();
-  document.execCommand(cmd);
-}
-
-$('ctx-undo').addEventListener('click', () => execCmd('undo'));
-$('ctx-redo').addEventListener('click', () => execCmd('redo'));
-$('ctx-cut').addEventListener('click', () => execCmd('cut'));
-$('ctx-copy').addEventListener('click', () => execCmd('copy'));
-$('ctx-paste').addEventListener('click', async () => {
-  ctxMenu.classList.remove('open');
-  const ed = getEd(activeId); if (!ed) return;
-  ed.focus();
-  try {
-    const text = await navigator.clipboard.readText();
-    const s = ed.selectionStart;
-    ed.value = ed.value.slice(0, s) + text + ed.value.slice(ed.selectionEnd);
-    ed.selectionStart = ed.selectionEnd = s + text.length;
+  const ed=curEd();if(!ed)return;ed.focus();
+  try{
+    const text=await navigator.clipboard.readText(),s=ed.selectionStart;
+    ed.value=ed.value.slice(0,s)+text+ed.value.slice(ed.selectionEnd);
+    ed.selectionStart=ed.selectionEnd=s+text.length;
     ed.dispatchEvent(new Event('input'));
-  } catch(e) { document.execCommand('paste'); }
+  }catch(e){document.execCommand('paste');}
 });
-$('ctx-delete').addEventListener('click', () => execCmd('delete'));
-$('ctx-selectall').addEventListener('click', () => execCmd('selectAll'));
 
+if(!loadState())createTab('note 1');
 </script>
-
 </body>
 </html>
