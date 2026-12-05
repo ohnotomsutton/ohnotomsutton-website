@@ -3,11 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <title>Video Markup</title>
-<link rel="manifest" href="manifest.json">
-<script>
-  if ('serviceWorker' in navigator)
-    navigator.serviceWorker.register('/videomarkup/sw.js', {scope: '/videomarkup/videomarkup.html'});
-</script>
 <script>
 // embedded muxer from https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js to prevent offline call errors
     "use strict";
@@ -2752,43 +2747,48 @@ document.getElementById('exportVideoBtn').addEventListener('click', async () => 
         }
 
         // ── Video encoder ─────────────────────────────────
-        const videoEncoder = new VideoEncoder({
-            output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
-            error: e => console.error('VideoEncoder error:', e)
-        });
-        videoEncoder.configure({ codec: 'avc1.42001f', width, height, framerate: FPS, bitrate: 8_000_000 });
+const videoEncoder = new VideoEncoder({
+    output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+    error: e => console.error('VideoEncoder error:', e)
+});
+videoEncoder.configure({
+    codec: 'avc1.42001f',
+    width,
+    height,
+    framerate: FPS,
+    bitrate: 8_000_000,
+    avc: { format: 'avc' }
+});
 
-        const composite = new OffscreenCanvas(width, height);
-        const c = composite.getContext('2d');
+const composite = new OffscreenCanvas(width, height);
+const c = composite.getContext('2d');
+const duration = Math.round(1_000_000 / FPS);
 
-        for (let f = 1; f <= totalFrames; f++) {
-            await seekToFrame(f);
-            c.clearRect(0, 0, width, height);
-            c.drawImage(video, 0, 0, width, height);
+for (let f = 1; f <= totalFrames; f++) {
+    await seekToFrame(f);
+    c.clearRect(0, 0, width, height);
+    c.drawImage(video, 0, 0, width, height);
 
-            // Draw this frame's annotation directly from cache, not the live canvas
-            if (offscreenCache[f]) c.drawImage(offscreenCache[f], 0, 0);
+    if (offscreenCache[f]) c.drawImage(offscreenCache[f], 0, 0);
 
-            // Draw comment if present
-            const text = comments[f];
-            if (text) {
-                const lines = splitText(text);
-                c.font = '15px Droid Sans Mono';
-                c.fillStyle = '#000000AA';
-                c.fillRect(0, 0, width, lines.length * 22 + 10);
-                c.fillStyle = '#FFFFFF';
-                for (let i = 0; i < lines.length; i++) {
-                    c.fillText(lines[i], 10, 20 + i * 22);
-                }
-            }
-
-            const timestamp = ((f - 1) / FPS) * 1_000_000;
-            const videoFrame = new VideoFrame(composite, { timestamp });
-            videoEncoder.encode(videoFrame, { keyFrame: f % 60 === 1 });
-            videoFrame.close();
-            statusHint.textContent = `EXPORTING… ${f} / ${totalFrames}${withAudio ? '' : ' · NO AUDIO'}`;
+    const text = comments[f];
+    if (text) {
+        const lines = splitText(text);
+        c.font = '15px Droid Sans Mono';
+        c.fillStyle = '#000000AA';
+        c.fillRect(0, 0, width, lines.length * 22 + 10);
+        c.fillStyle = '#FFFFFF';
+        for (let i = 0; i < lines.length; i++) {
+            c.fillText(lines[i], 10, 20 + i * 22);
         }
+    }
 
+    const timestamp = (f - 1) * duration;
+    const videoFrame = new VideoFrame(composite, { timestamp, duration });
+    videoEncoder.encode(videoFrame, { keyFrame: f % 60 === 1 });
+    videoFrame.close();
+    statusHint.textContent = `EXPORTING… ${f} / ${totalFrames}${withAudio ? '' : ' · NO AUDIO'}`;
+}
         // ── Flush and finalize ────────────────────────────
         const flushJobs = [videoEncoder.flush()];
         if (audioEncoder) flushJobs.push(audioEncoder.flush());
